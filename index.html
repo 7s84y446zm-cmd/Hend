@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>فيزياء — لعبة تفاعلية</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0e1626;
+      --panel-2: #131f36;
+      --text: #eef4ff;
+      --muted: #93a7c8;
+      --cyan: #22d3ee;
+      --violet: #a855f7;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --border: rgba(34, 211, 238, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(34, 211, 238, 0.14), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(168, 85, 247, 0.16), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 760px;
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 30px rgba(34, 211, 238, 0.08);
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 1.7rem;
+      letter-spacing: 0.3px;
+      color: var(--cyan);
+      text-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+    }
+
+    .credits {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: rgba(7, 11, 20, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .pill span { color: var(--cyan); }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+      transition: width 0.35s ease;
+    }
+
+    .topic-tag {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: #e9d5ff;
+      background: rgba(168, 85, 247, 0.18);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .question {
+      font-size: 1.22rem;
+      line-height: 1.6;
+      margin: 0 0 18px;
+      font-weight: 700;
+    }
+
+    .options {
+      display: grid;
+      gap: 12px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: right;
+      background: rgba(7, 11, 20, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.1);
+    }
+
+    .option-btn:disabled { cursor: default; }
+
+    .option-btn.correct {
+      border-color: var(--ok);
+      background: rgba(34, 197, 94, 0.18);
+      color: #dcfce7;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--bad);
+      background: rgba(239, 68, 68, 0.18);
+      color: #fee2e2;
+    }
+
+    .feedback {
+      margin-top: 16px;
+      min-height: 24px;
+      font-size: 0.96rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .actions {
+      margin-top: 20px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+      color: #050811;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .result-box {
+      text-align: center;
+      padding: 16px 8px;
+    }
+
+    .result-score {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--cyan);
+      margin: 8px 0;
+    }
+
+    .footer {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="title-wrap">
+        <h1>فيزياء</h1>
+        <div class="credits">إعداد: هند الحربي وشى المطيري</div>
+      </div>
+      <div class="stats">
+        <div class="pill">السؤال: <span id="qIndex">1</span> / 11</div>
+        <div class="pill">النقاط: <span id="score">0</span></div>
+      </div>
+    </header>
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <section id="quizView">
+      <div class="topic-tag" id="topicTag"></div>
+      <h2 class="question" id="questionText"></h2>
+      <div class="options" id="optionsBox"></div>
+      <div class="feedback" id="feedbackText"></div>
+      <div class="actions">
+        <button class="btn" id="nextBtn" disabled>السؤال التالي</button>
+      </div>
+    </section>
+
+    <section id="resultView" class="result-box" hidden>
+      <div class="topic-tag">انتهى التحدي</div>
+      <div class="result-score" id="finalScore"></div>
+      <p id="finalMessage" class="feedback"></p>
+      <div class="actions" style="justify-content: center;">
+        <button class="btn" id="restartBtn">إعادة اللعب</button>
+      </div>
+    </section>
+
+    <footer class="footer">
+      هند الحربي وشى المطيري — قسم الفيزياء
+    </footer>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        topic: "الديناميكا الحرارية",
+        q: "ما القانون الذي ينص على أن الطاقة لا تفنى ولا تستحدث من العدم بل تتحول من شكل إلى آخر؟",
+        options: [
+          "القانون الأول للديناميكا الحرارية",
+          "القانون الثاني للديناميكا الحرارية",
+          "القانون الصفري للديناميكا الحرارية",
+          "قانون هوك"
+        ],
+        answer: 0,
+        explain: "القانون الأول للديناميكا الحرارية هو صيغة لحفظ الطاقة."
+      },
+      {
+        topic: "الديناميكا الحرارية",
+        q: "أي عملية حرارية تتم دون تبادل حراري بين النظام والمحيط؟",
+        options: ["أيزوثرمية", "أديباتيكية", "أيزوبارية", "متساوية الحجم"],
+        answer: 1,
+        explain: "في العملية الأديباتيكية تكون كمية الحرارة المتبادلة Q = 0."
+      },
+      {
+        topic: "الديناميكا الحرارية",
+        q: "ما الكمية الفيزيائية التي تقيس درجة العشوائية في النظام؟",
+        options: ["الإنثالبي", "القدرة", "الإنتروبي", "السعة الحرارية"],
+        answer: 2,
+        explain: "الإنتروبي يعبر عن مقياس الفوضى أو العشوائية."
+      },
+      {
+        topic: "الموجات",
+        q: "ما العلاقة الصحيحة بين سرعة الموجة (v) والتردد (f) والطول الموجي (λ)؟",
+        options: ["v = f / λ", "v = f · λ", "v = λ / f", "v = f + λ"],
+        answer: 1,
+        explain: "سرعة انتشار الموجة تساوي حاصل ضرب التردد في الطول الموجي."
+      },
+      {
+        topic: "الموجات",
+        q: "أي نوع من الموجات يحتاج إلى وسط مادي للانتقال؟",
+        options: ["الموجات الكهرومغناطيسية", "أشعة جاما", "الموجات الميكانيكية", "الأشعة السينية"],
+        answer: 2,
+        explain: "الموجات الميكانيكية (مثل الصوت) تحتاج إلى وسط مادي."
+      },
+      {
+        topic: "البصريات",
+        q: "الظاهرة التي تغير اتجاه الضوء عند انتقاله بين وسطين مختلفين في الكثافة الضوئية هي:",
+        options: ["الحيود", "الاستقطاب", "الانكسار", "التشتت"],
+        answer: 2,
+        explain: "انكسار الضوء يحدث بسبب تغير سرعته بين وسطين."
+      },
+      {
+        topic: "البصريات",
+        q: "أي عدسة تفرّق الأشعة الضوئية المتوازية الساقطة عليها؟",
+        options: ["العدسة المقعرة", "العدسة المحدبة", "العدسة الكروية المجمعة", "العدسة المستوية"],
+        answer: 0,
+        explain: "العدسة المقعرة (المفرقة) تشتت الأشعة المتوازية."
+      },
+      {
+        topic: "البصريات",
+        q: "متى يحدث الانعكاس الكلي الداخلي للضوء؟",
+        options: [
+          "عند الانتقال من وسط أقل كثافة إلى أكبر كثافة",
+          "عند الانتقال من وسط أكبر كثافة إلى أقل كثافة بزاوية أكبر من الزاوية الحرجة",
+          "عند السقوط العمودي على سطح مرآة",
+          "عند تساوي معاملي الانكسار"
+        ],
+        answer: 1,
+        explain: "يتطلب انتقالاً من وسط أعلى كثافة ضوئية إلى أقل مع تجاوز الزاوية الحرجة."
+      },
+      {
+        topic: "الكهرومغناطيسية",
+        q: "ما وحدة قياس السعة الكهربائية في النظام الدولي؟",
+        options: ["الأوم", "الهنري", "الفاراد", "الويبر"],
+        answer: 2,
+        explain: "الفاراد (F) هو وحدة قياس السعة الكهربائية."
+      },
+      {
+        topic: "الكهرومغناطيسية",
+        q: "ينص قانون فاراداي للحث الكهرومغناطيسي على أن القوة الدافعة الكهربائية المستحثة تتناسب مع:",
+        options: [
+          "مقاومة السلك فقط",
+          "المعدل الزمني لتغير التدفق المغناطيسي",
+          "شدة التيار المستمر الثابت",
+          "كتلة الموصل"
+        ],
+        answer: 1,
+        explain: "تتولد قوة دافعة مستحثة عند تغير التدفق المغناطيسي مع الزمن."
+      },
+      {
+        topic: "الكهرومغناطيسية",
+        q: "أي جهاز يحوّل الطاقة الميكانيكية إلى طاقة كهربائية؟",
+        options: ["المحرك الكهربائي", "المولد الكهربائي", "المكثف", "المقاومة المتغيرة"],
+        answer: 1,
+        explain: "المولد الكهربائي يحول الطاقة الحركية/الميكانيكية إلى كهربائية."
+      }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let answered = false;
+
+    const qIndexEl = document.getElementById("qIndex");
+    const scoreEl = document.getElementById("score");
+    const progressFillEl = document.getElementById("progressFill");
+    const topicTagEl = document.getElementById("topicTag");
+    const questionTextEl = document.getElementById("questionText");
+    const optionsBoxEl = document.getElementById("optionsBox");
+    const feedbackTextEl = document.getElementById("feedbackText");
+    const nextBtn = document.getElementById("nextBtn");
+    const quizView = document.getElementById("quizView");
+    const resultView = document.getElementById("resultView");
+    const finalScoreEl = document.getElementById("finalScore");
+    const finalMessageEl = document.getElementById("finalMessage");
+    const restartBtn = document.getElementById("restartBtn");
+
+    function renderQuestion() {
+      answered = false;
+      const item = questions[current];
+      qIndexEl.textContent = current + 1;
+      scoreEl.textContent = score;
+      progressFillEl.style.width = `${(current / questions.length) * 100}%`;
+      topicTagEl.textContent = item.topic;
+      questionTextEl.textContent = item.q;
+      feedbackTextEl.textContent = "";
+      nextBtn.disabled = true;
+      nextBtn.textContent = current === questions.length - 1 ? "عرض النتيجة" : "السؤال التالي";
+
+      optionsBoxEl.innerHTML = "";
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt;
+        btn.addEventListener("click", () => selectOption(idx, btn));
+        optionsBoxEl.appendChild(btn);
+      });
+    }
+
+    function selectOption(idx, btn) {
+      if (answered) return;
+      answered = true;
+      const item = questions[current];
+      const allBtns = optionsBoxEl.querySelectorAll(".option-btn");
+      allBtns.forEach((b) => (b.disabled = true));
+
+      if (idx === item.answer) {
+        btn.classList.add("correct");
+        score += 1;
+        scoreEl.textContent = score;
+        feedbackTextEl.textContent = `إجابة صحيحة — ${item.explain}`;
+      } else {
+        btn.classList.add("wrong");
+        allBtns[item.answer].classList.add("correct");
+        feedbackTextEl.textContent = `إجابة غير صحيحة — ${item.explain}`;
+      }
+      nextBtn.disabled = false;
+    }
+
+    nextBtn.addEventListener("click", () => {
+      current += 1;
+      if (current < questions.length) {
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    });
+
+    function showResult() {
+      progressFillEl.style.width = "100%";
+      quizView.hidden = true;
+      resultView.hidden = false;
+      finalScoreEl.textContent = `${score} / ${questions.length}`;
+      const ratio = score / questions.length;
+      if (ratio >= 0.8) {
+        finalMessageEl.textContent = "أداء ممتاز جداً في الفيزياء.";
+      } else if (ratio >= 0.5) {
+        finalMessageEl.textContent = "نتيجة جيدة، ويمكنك إعادة المحاولة لرفع درجتك.";
+      } else {
+        finalMessageEl.textContent = "بداية جيدة، راجع المفاهيم ثم أعد المحاولة.";
+      }
+    }
+
+    restartBtn.addEventListener("click", () => {
+      current = 0;
+      score = 0;
+      resultView.hidden = true;
+      quizView.hidden = false;
+      renderQuestion();
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
